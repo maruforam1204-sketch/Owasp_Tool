@@ -1,0 +1,165 @@
+{
+  "target": "http://127.0.0.1:8000",
+  "scanned_at": "2026-12-07T15:01:32",
+  "pages_crawled": 6,
+  "pages": [
+    "http://127.0.0.1:8000",
+    "http://127.0.0.1:8000/search?q=hello",
+    "http://127.0.0.1:8000/user?id=1",
+    "http://127.0.0.1:8000/redirect?next=/about",
+    "http://127.0.0.1:8000/login",
+    "http://127.0.0.1:8000/about"
+  ],
+  "counts": {
+    "High": 7,
+    "Medium": 4,
+    "Low": 3,
+    "Info": 2
+  },
+  "findings": [
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Sensitive file exposed: /.env",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/.env",
+      "detail": "The server returned this file with HTTP 200.",
+      "fix": "Move secrets out of the web root and block these paths in the web server config."
+    },
+    {
+      "owasp": "A01",
+      "category": "A01 Broken Access Control",
+      "title": "Admin area reachable: /admin",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/admin",
+      "detail": "The admin page answered 200 without redirecting to a login form.",
+      "fix": "Require authentication on every admin route and verify the check on the server."
+    },
+    {
+      "owasp": "A03",
+      "category": "A03 Injection",
+      "title": "Possible SQL Injection",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/search?q=%27",
+      "detail": "Parameter 'q' caused a database error ('you have an error in your sql syntax') in the response.",
+      "fix": "Use parameterised queries / prepared statements and never build SQL with strings."
+    },
+    {
+      "owasp": "A03",
+      "category": "A03 Injection",
+      "title": "Possible Reflected XSS",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/search?q=%3Cscript%3Ealert%281%29%3C%2Fscript%3E",
+      "detail": "Parameter 'q' reflected the payload without encoding it.",
+      "fix": "HTML-encode all output and validate/escape user input."
+    },
+    {
+      "owasp": "A03",
+      "category": "A03 Injection",
+      "title": "Possible Reflected XSS",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/user?id=%3Cscript%3Ealert%281%29%3C%2Fscript%3E",
+      "detail": "Parameter 'id' reflected the payload without encoding it.",
+      "fix": "HTML-encode all output and validate/escape user input."
+    },
+    {
+      "owasp": "A07",
+      "category": "A07 Identification and Authentication Failures",
+      "title": "Password form on an HTTP page",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/login",
+      "detail": "Credentials typed into this form are sent unencrypted.",
+      "fix": "Serve the login page over HTTPS only."
+    },
+    {
+      "owasp": "A07",
+      "category": "A07 Identification and Authentication Failures",
+      "title": "Password form posts to an HTTP URL",
+      "severity": "High",
+      "url": "http://127.0.0.1:8000/login",
+      "detail": "The form action uses HTTP, so the password leaves in clear text.",
+      "fix": "Point the form action at an HTTPS URL."
+    },
+    {
+      "owasp": "A02",
+      "category": "A02 Cryptographic Failures",
+      "title": "Site served over HTTP (no encryption)",
+      "severity": "Medium",
+      "url": "http://127.0.0.1:8000",
+      "detail": "Traffic travels in clear text. Login data, cookies and tokens can be read on the network.",
+      "fix": "Serve the site only over HTTPS and redirect HTTP to HTTPS."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Missing security header: Content-Security-Policy",
+      "severity": "Medium",
+      "url": "http://127.0.0.1:8000",
+      "detail": "CSP limits which scripts can run, so it blocks most XSS payloads.",
+      "fix": "Add the Content-Security-Policy response header."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Missing security header: X-Frame-Options",
+      "severity": "Medium",
+      "url": "http://127.0.0.1:8000",
+      "detail": "Without it the page can be loaded inside an iframe (clickjacking).",
+      "fix": "Add the X-Frame-Options response header."
+    },
+    {
+      "owasp": "A10",
+      "category": "A10 Server-Side Request Forgery (SSRF)",
+      "title": "Open redirect",
+      "severity": "Medium",
+      "url": "http://127.0.0.1:8000/redirect?next=http%3A%2F%2Fexample.org%2Fbuffy-canary",
+      "detail": "Parameter 'next' forwarded the browser to an external URL.",
+      "fix": "Only allow relative paths or validate against an allow-list of domains."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Missing security header: Strict-Transport-Security",
+      "severity": "Low",
+      "url": "http://127.0.0.1:8000",
+      "detail": "HSTS tells the browser to always use HTTPS for this site.",
+      "fix": "Add the Strict-Transport-Security response header."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Missing security header: X-Content-Type-Options",
+      "severity": "Low",
+      "url": "http://127.0.0.1:8000",
+      "detail": "Stops the browser from guessing (sniffing) content types.",
+      "fix": "Add the X-Content-Type-Options response header."
+    },
+    {
+      "owasp": "A07",
+      "category": "A07 Identification and Authentication Failures",
+      "title": "Login form without CSRF token",
+      "severity": "Low",
+      "url": "http://127.0.0.1:8000/login",
+      "detail": "No hidden CSRF token field was found in the form.",
+      "fix": "Add a per-session CSRF token and verify it on the server."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Missing security header: Referrer-Policy",
+      "severity": "Info",
+      "url": "http://127.0.0.1:8000",
+      "detail": "Controls how much URL information is sent to other sites.",
+      "fix": "Add the Referrer-Policy response header."
+    },
+    {
+      "owasp": "A05",
+      "category": "A05 Security Misconfiguration",
+      "title": "Server version disclosed",
+      "severity": "Info",
+      "url": "http://127.0.0.1:8000",
+      "detail": "Server header reveals software and version: 'BaseHTTP/0.6 Python/3.14.6'.",
+      "fix": "Hide or generalise the Server header."
+    }
+  ]
+}
